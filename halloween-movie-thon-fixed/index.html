@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#c95716">
+  <meta name="description" content="Kendra's 2026 Halloween Movie-Thon: a spooky-season watch list with movie details, ratings, notes, filters and a random movie picker.">
   <title>2026 Halloween Movie-Thon</title>
   <style>
     :root{
@@ -12,6 +13,8 @@
       --paper:#f8f0dc;
       --ink:#2d1c16;
       --brown:#55251a;
+      --rust:#8b3513;
+      --cream:#fff4da;
       --shadow:rgba(40,14,5,.35);
     }
     *{box-sizing:border-box}
@@ -26,10 +29,11 @@
         radial-gradient(circle at 80% 30%,rgba(255,107,20,.13),transparent 30%),
         linear-gradient(145deg,#160b08,#32130b 48%,#0e0705);
     }
-    button{font:inherit}
+    button,input,select,textarea{font:inherit}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .wrap{min-height:100vh;padding:28px 16px;display:flex;justify-content:center}
     .poster{
-      width:min(980px,100%);
+      width:min(1040px,100%);
       position:relative;
       overflow:hidden;
       border-radius:22px;
@@ -50,103 +54,154 @@
     .decor{position:absolute;pointer-events:none;z-index:0}
     .moon{width:210px;height:210px;border-radius:50%;background:rgba(255,218,148,.14);right:-55px;top:-65px}
     .pumpkin{font-size:42px;left:50%;top:105px;transform:translateX(-50%);filter:drop-shadow(0 4px 2px rgba(60,20,0,.3))}
-    .bat{font-size:32px;opacity:.62}
-    .bat.a{left:5%;top:205px;transform:rotate(-12deg)}
-    .bat.b{right:6%;top:178px;transform:scaleX(-1) rotate(-7deg)}
+    .bat{font-size:32px;opacity:.62;animation:flap 5s ease-in-out infinite}
+    .bat.a{left:5%;top:205px;--r:-12deg;transform:rotate(-12deg)}
+    .bat.b{right:6%;top:178px;animation-delay:-2.5s;transform:scaleX(-1) rotate(-7deg)}
+    @keyframes flap{0%,100%{translate:0 0}50%{translate:0 -10px}}
     .branch{width:210px;height:430px;bottom:-150px;background:#24100b;opacity:.23;border-radius:50% 50% 0 0}
     .branch:before,.branch:after{content:"";position:absolute;width:25px;height:230px;background:#24100b;border-radius:20px;bottom:100px}
     .branch:before{left:25px;transform:rotate(-38deg)}
     .branch:after{right:24px;transform:rotate(42deg)}
     .branch.left{left:-105px;transform:rotate(-7deg)}
     .branch.right{right:-105px;transform:scaleX(-1) rotate(-7deg)}
-    header,.progress,.movies,footer{position:relative;z-index:2}
+    header,.panel,.movies,footer,.celebrate,.empty{position:relative;z-index:2}
     header{text-align:center;max-width:760px;margin:0 auto 22px}
-    .eyebrow{
-      margin:0 0 6px;
-      color:#fff3d4;
-      font-size:12px;
-      font-weight:900;
-      letter-spacing:4px;
-      text-transform:uppercase;
-    }
+    .eyebrow{margin:0 0 6px;color:#fff3d4;font-size:12px;font-weight:900;letter-spacing:4px;text-transform:uppercase}
     h1{
-      margin:0;
-      color:#fff0c9;
+      margin:0;color:#fff0c9;
       font-family:"Comic Sans MS","Trebuchet MS",cursive;
-      font-size:clamp(42px,8vw,78px);
-      line-height:.92;
-      letter-spacing:1px;
+      font-size:clamp(42px,8vw,78px);line-height:.92;letter-spacing:1px;
       text-shadow:3px 4px 0 #7f2b0d,0 8px 18px rgba(62,20,5,.25);
       transform:rotate(-1deg);
     }
-    .subtitle{
-      margin:18px auto 0;
-      max-width:620px;
-      color:#fff4da;
-      font-weight:700;
-      font-size:15px;
+    .subtitle{margin:18px auto 0;max-width:640px;color:var(--cream);font-weight:700;font-size:15px;line-height:1.45}
+
+    /* Panels (progress, stats, controls) */
+    .panel{
+      max-width:860px;margin:0 auto 16px;padding:14px 16px;border-radius:14px;
+      background:rgba(68,25,12,.28);border:1px solid rgba(255,238,199,.22);color:var(--cream);
     }
-    .progress{
-      max-width:760px;margin:0 auto 26px;
-      padding:13px 15px;
-      border-radius:14px;
-      background:rgba(68,25,12,.28);
-      border:1px solid rgba(255,238,199,.22);
-      color:#fff4dc;
-    }
-    .progress-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;margin-bottom:8px}
+    .progress-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;margin-bottom:8px;flex-wrap:wrap}
     .track{height:11px;background:rgba(30,10,4,.34);border-radius:99px;overflow:hidden}
-    .bar{height:100%;width:0;background:#ffe2a5;border-radius:99px;transition:width .25s ease}
-    .movies{
-      display:grid;
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:13px 22px;
+    .bar{height:100%;width:0;background:#ffe2a5;border-radius:99px;transition:width .35s ease}
+    .milestone{margin:9px 0 0;font-size:13px;font-weight:700;color:rgba(255,245,221,.9)}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+    .stat{background:rgba(30,10,4,.22);border-radius:10px;padding:9px 10px;min-width:0}
+    .stat b{display:block;font-size:19px;color:#fff0c9;font-family:"Comic Sans MS","Trebuchet MS",cursive;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stat span{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;font-weight:800;opacity:.8}
+
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .controls label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.3px;display:flex;flex-direction:column;gap:4px}
+    .controls .grow{flex:1 1 200px}
+    input[type=search],input[type=text],input[type=number],select,textarea{
+      width:100%;border:2px solid rgba(139,53,19,.55);border-radius:8px;padding:8px 10px;
+      background:#fff9e9;color:var(--ink);
     }
+    input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #fff1bd;outline-offset:2px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .chip-btn,.pill{
+      border:1px solid rgba(255,241,210,.35);color:#fff3d6;background:rgba(54,18,8,.28);
+      border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:800;font-size:14px;
+    }
+    .chip-btn:hover,.pill:hover{background:rgba(54,18,8,.48)}
+    .chip-btn[aria-pressed=true]{background:#fff0c9;color:var(--brown);border-color:#fff0c9}
+    .pill.primary{background:#fff0c9;color:var(--brown);border-color:#fff0c9}
+    .pill.primary:hover{background:#ffe2a5}
+    .pill.danger.armed{background:#7a1d08;border-color:#ffd2b0}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    .picker-result{margin-top:10px;font-weight:700;font-size:15px;min-height:1.2em}
+    .picker-result button{margin-left:6px}
+
+    /* Movie cards */
+    .movies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;align-items:start;margin-top:22px}
     .movie{
-      width:100%;
-      min-height:57px;
-      display:flex;align-items:center;gap:12px;
-      border:0;
-      border-radius:3px;
-      padding:10px 14px;
-      cursor:pointer;
-      text-align:left;
-      color:var(--ink);
+      position:relative;border-radius:3px;color:var(--ink);
       background:linear-gradient(#fff9e9,#eee5ce);
       box-shadow:5px 5px 0 rgba(72,27,12,.35);
       transform:rotate(-.35deg);
       transition:transform .15s,box-shadow .15s,background .15s;
     }
     .movie:nth-child(even){transform:rotate(.35deg)}
-    .movie:hover{transform:translateY(-2px) rotate(-.35deg);box-shadow:7px 7px 0 rgba(72,27,12,.38)}
-    .movie:nth-child(even):hover{transform:translateY(-2px) rotate(.35deg)}
-    .movie:focus-visible{outline:3px solid #fff1bd;outline-offset:3px}
+    .movie:hover{box-shadow:7px 7px 0 rgba(72,27,12,.38)}
+    .movie.flash{animation:flash 1.6s ease}
+    @keyframes flash{0%,100%{box-shadow:5px 5px 0 rgba(72,27,12,.35)}30%,70%{box-shadow:0 0 0 5px #fff0c9,5px 5px 0 rgba(72,27,12,.35)}}
+    .movie-head{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px}
     .check{
-      flex:0 0 29px;height:29px;
-      display:grid;place-items:center;
-      border:2px solid #8b3513;border-radius:5px;
-      color:#fff8df;background:#fff9e9;
-      font-weight:1000;font-size:20px;
+      flex:0 0 32px;height:32px;display:grid;place-items:center;cursor:pointer;
+      border:2px solid var(--rust);border-radius:5px;color:#fff8df;background:#fff9e9;
+      font-weight:1000;font-size:20px;padding:0;
     }
-    .title{font-family:"Comic Sans MS","Trebuchet MS",cursive;font-size:18px;font-weight:900;line-height:1.05}
-    .movie.watched{background:linear-gradient(#f0d7a9,#dfc48f);text-decoration:line-through;opacity:.72}
-    .movie.watched .check{background:#8b3513;color:#fff8df}
+    .check:hover{background:#f6e2b8}
+    .movie-main{flex:1;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit}
+    .title{display:block;font-family:"Comic Sans MS","Trebuchet MS",cursive;font-size:18px;font-weight:900;line-height:1.1}
+    .meta{display:block;margin-top:3px;font-size:12.5px;color:#6b3b25;font-weight:700}
+    .scare{font-size:13px;letter-spacing:1px;white-space:nowrap}
+    .scare .off{opacity:.2;filter:grayscale(1)}
+    .chev{flex:0 0 auto;font-size:14px;color:var(--rust);transition:transform .2s}
+    .movie.open .chev{transform:rotate(180deg)}
+    .movie.watched{background:linear-gradient(#f0d7a9,#dfc48f)}
+    .movie.watched .title{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+    .movie.watched .check{background:var(--rust);color:#fff8df}
+    .details{display:none;padding:0 14px 14px;border-top:1px dashed rgba(139,53,19,.35);margin:0 12px}
+    .movie.open .details{display:block}
+    .blurb{margin:12px 0 8px;font-size:14px;line-height:1.45}
+    .facts{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;margin:0 0 10px}
+    .facts dt{font-weight:900;color:var(--rust)}
+    .facts dd{margin:0}
+    .tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:#f3d9a8;color:var(--brown);margin-right:4px}
+    .tag.custom{background:#d9e8c4}
+    .stars{display:flex;gap:2px;align-items:center;margin:4px 0 10px}
+    .stars span.lbl{font-size:12px;font-weight:900;color:var(--rust);margin-right:6px;text-transform:uppercase;letter-spacing:1px}
+    .star{background:none;border:0;cursor:pointer;font-size:22px;line-height:1;padding:0 1px;color:#c9a979}
+    .star.on{color:#d2560f}
+    .notes-label{font-size:12px;font-weight:900;color:var(--rust);text-transform:uppercase;letter-spacing:1px}
+    textarea{min-height:64px;resize:vertical;margin-top:4px;font-size:14px}
+    .card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6b3b25;font-weight:700;flex-wrap:wrap}
+    .link-btn{background:none;border:0;color:#8b2a0a;text-decoration:underline;cursor:pointer;font-weight:800;font-size:12px;padding:0}
+    .empty{text-align:center;color:var(--cream);font-weight:800;padding:20px;display:none}
+
+    /* Add movie form */
+    details.add{max-width:860px;margin:0 auto 16px}
+    details.add summary{cursor:pointer;font-weight:900;list-style:none}
+    details.add summary::-webkit-details-marker{display:none}
+    .add-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-top:12px}
+    .add-grid label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;display:flex;flex-direction:column;gap:4px}
+    .add-grid .full{grid-column:1/-1}
+
+    .celebrate{
+      display:none;max-width:860px;margin:0 auto 16px;text-align:center;padding:16px;border-radius:14px;
+      background:#fff0c9;color:var(--brown);font-weight:900;font-size:18px;box-shadow:5px 5px 0 rgba(72,27,12,.35)
+    }
+    .celebrate.show{display:block}
+    .rain{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+    .rain span{position:absolute;top:-40px;font-size:28px;animation:fall linear forwards}
+    @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+
     footer{text-align:center;margin-top:28px}
-    #reset{
-      border:1px solid rgba(255,241,210,.35);
-      color:#fff3d6;background:rgba(54,18,8,.28);
-      border-radius:999px;padding:9px 15px;cursor:pointer;font-weight:800
+    footer .row{justify-content:center}
+    .note{margin:12px 0 0;color:rgba(255,245,221,.72);font-size:12px;line-height:1.5}
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(120px);z-index:60;
+      background:#2d1c16;color:#fff0c9;padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;
+      box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .25s ease;max-width:92vw;text-align:center
     }
-    #reset:hover{background:rgba(54,18,8,.48)}
-    .note{margin:9px 0 0;color:rgba(255,245,221,.72);font-size:12px}
-    @media(max-width:700px){
+    .toast.show{transform:translateX(-50%) translateY(0)}
+
+    @media(max-width:760px){
       .wrap{padding:0}
       .poster{border-radius:0;min-height:100vh;padding:30px 15px 34px}
       .poster:before{inset:8px}
       .movies{grid-template-columns:1fr;gap:12px}
       .title{font-size:17px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .add-grid{grid-template-columns:1fr 1fr}
+      .add-grid .wide{grid-column:1/-1}
       .pumpkin{top:112px}
       .bat.a{top:195px}.bat.b{top:175px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *{animation:none!important;transition:none!important}
+      html{scroll-behavior:auto}
     }
   </style>
 </head>
@@ -163,121 +218,654 @@
       <header>
         <p class="eyebrow">October Watch List</p>
         <h1>2026 Halloween<br>Movie-Thon</h1>
-        <p class="subtitle">Tap a movie when you finish it. Your checklist saves automatically in this browser.</p>
+        <p class="subtitle">
+          Tap the box next to a movie when you finish it. Tap the title to open its details —
+          year, rating, runtime, director, a spoiler-free summary, a scare meter, plus your own
+          star rating and notes. Everything saves automatically in this browser.
+        </p>
       </header>
 
-      <section class="progress" aria-label="Movie marathon progress">
+      <section class="panel" aria-label="Movie marathon progress">
         <div class="progress-top">
           <span>Movie marathon progress</span>
-          <strong id="count">0 / 22 watched</strong>
+          <strong id="count">0 / 0 watched</strong>
         </div>
-        <div class="track"><div class="bar" id="bar"></div></div>
+        <div class="track" role="progressbar" aria-label="Percent of movies watched" aria-valuemin="0" aria-valuemax="100" id="track"><div class="bar" id="bar"></div></div>
+        <p class="milestone" id="milestone"></p>
+        <div class="stats">
+          <div class="stat"><b id="statTime">0m</b><span>Screen time watched</span></div>
+          <div class="stat"><b id="statLeft">0m</b><span>Still to watch</span></div>
+          <div class="stat"><b id="statAvg">—</b><span>Your average rating</span></div>
+          <div class="stat"><b id="statFav" title="">—</b><span>Your top pick so far</span></div>
+        </div>
       </section>
 
+      <div class="celebrate" id="celebrate" role="status">
+        🎉 Movie-Thon complete! Every single movie is checked off. Happy Halloween! 🎃
+      </div>
+
+      <section class="panel" aria-label="Pick a movie">
+        <div class="controls">
+          <label class="grow">What's the mood tonight?
+            <select id="pickMood">
+              <option value="any">Anything on the list</option>
+              <option value="family">Family friendly — cozy &amp; silly</option>
+              <option value="fun">Spooky fun — a little eerie, mostly laughs</option>
+              <option value="horror">Real scares — lights off</option>
+              <option value="short">Short on time — under 100 minutes</option>
+            </select>
+          </label>
+          <button class="pill primary" id="pickBtn" type="button" style="align-self:flex-end">🎲 Pick my next movie</button>
+        </div>
+        <div class="picker-result" id="pickResult" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-label="Search, filter and sort">
+        <div class="controls">
+          <label class="grow">Search titles, directors or summaries
+            <input type="search" id="search" placeholder="e.g. Tim Burton, witches, Elm…" autocomplete="off">
+          </label>
+          <label>Vibe
+            <select id="vibe">
+              <option value="all">All vibes</option>
+              <option value="family">Family friendly</option>
+              <option value="fun">Spooky fun</option>
+              <option value="horror">Real scares</option>
+            </select>
+          </label>
+          <label>Sort by
+            <select id="sort">
+              <option value="list">Original list order</option>
+              <option value="title">Title (A–Z)</option>
+              <option value="yearAsc">Oldest first</option>
+              <option value="yearDesc">Newest first</option>
+              <option value="runtime">Shortest first</option>
+              <option value="scareAsc">Least scary first</option>
+              <option value="scareDesc">Scariest first</option>
+              <option value="myRating">My rating (highest)</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <div class="tabs" role="group" aria-label="Show">
+            <button class="chip-btn" data-show="all" aria-pressed="true" type="button">All</button>
+            <button class="chip-btn" data-show="todo" aria-pressed="false" type="button">Still to watch</button>
+            <button class="chip-btn" data-show="done" aria-pressed="false" type="button">Watched</button>
+          </div>
+          <button class="pill" id="expandAll" type="button">Open all details</button>
+        </div>
+      </section>
+
+      <details class="add panel" id="addPanel">
+        <summary>➕ Add your own movie to the list</summary>
+        <form id="addForm" autocomplete="off">
+          <div class="add-grid">
+            <label class="wide">Title
+              <input type="text" id="addTitle" required maxlength="80" placeholder="Movie title">
+            </label>
+            <label>Year
+              <input type="number" id="addYear" min="1900" max="2100" placeholder="2024">
+            </label>
+            <label>Minutes
+              <input type="number" id="addRuntime" min="1" max="600" placeholder="95">
+            </label>
+            <label>Vibe
+              <select id="addVibe">
+                <option value="family">Family friendly</option>
+                <option value="fun" selected>Spooky fun</option>
+                <option value="horror">Real scares</option>
+              </select>
+            </label>
+            <label class="full">Short note about it (optional)
+              <input type="text" id="addBlurb" maxlength="200" placeholder="Why it's on the list">
+            </label>
+          </div>
+          <div class="row"><button class="pill primary" type="submit">Add movie</button></div>
+        </form>
+      </details>
+
       <section class="movies" id="movies" aria-label="Halloween movies"></section>
+      <p class="empty" id="empty">No movies match those filters. Try clearing the search or switching to “All”. 👻</p>
 
       <footer>
-        <button id="reset" type="button">Reset watched movies</button>
-        <p class="note">Made for GitHub Pages • No external libraries required</p>
+        <div class="row">
+          <button class="pill" id="copyBtn" type="button">📋 Copy my progress</button>
+          <button class="pill" id="exportBtn" type="button">💾 Download backup</button>
+          <button class="pill" id="importBtn" type="button">📂 Restore backup</button>
+          <input type="file" id="importFile" accept="application/json,.json" class="sr-only" tabindex="-1">
+          <button class="pill danger" id="reset" type="button">Reset watched movies</button>
+        </div>
+        <p class="note">
+          Your checkmarks, ratings, notes and added movies live only in this browser's storage.
+          Use “Download backup” to move them to another device or keep them safe.<br>
+          Made for GitHub Pages • No external libraries required
+        </p>
       </footer>
     </section>
   </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   "use strict";
 
-  const movies = [
-    "Hocus Pocus",
-    "Beetlejuice (1 & 2)",
-    "The Addams Family",
-    "Corpse Bride",
-    "Sleepy Hollow",
-    "Practical Magic",
-    "Halloween (1978)",
-    "Ghostbusters (1 & 2)",
-    "Addams Family Values",
-    "Hotel Transylvania",
-    "Dark Shadows",
-    "Scary Stories to Tell in the Dark",
-    "Friday the 13th",
-    "The Conjuring",
-    "Hubie Halloween",
-    "Drop",
-    "Fear Street (1 & 2)",
-    "The Exorcist",
-    "Scream",
-    "It's the Great Pumpkin, Charlie Brown",
-    "A Nightmare on Elm Street",
-    "The Evil Dead (1981)"
+  /* ---------- The list ----------
+     vibe: family | fun | horror     scare: 1 (cozy) – 5 (sleep with the lights on)
+     runtime: total minutes (double features are added together) */
+  const BUILT_IN = [
+    {id:"hocus-pocus", title:"Hocus Pocus", year:"1993", rated:"PG", runtime:96, director:"Kenny Ortega", vibe:"family", scare:1,
+     blurb:"Three 17th-century witch sisters are accidentally brought back to Salem on Halloween night, and a few kids (plus a talking cat) have to stop them before sunrise."},
+    {id:"beetlejuice", title:"Beetlejuice (1 & 2)", year:"1988 / 2024", rated:"PG / PG-13", runtime:196, director:"Tim Burton", vibe:"fun", scare:2, films:2,
+     blurb:"A newly deceased couple hire a chaotic “bio-exorcist” to scare off the family moving into their house. The 2024 sequel brings Lydia and her daughter back to the afterlife's waiting room."},
+    {id:"addams-family", title:"The Addams Family", year:"1991", rated:"PG-13", runtime:99, director:"Barry Sonnenfeld", vibe:"family", scare:1,
+     blurb:"Gomez, Morticia, Wednesday and the gang welcome back a man claiming to be long-lost Uncle Fester — but is he really family, or after the fortune?"},
+    {id:"corpse-bride", title:"Corpse Bride", year:"2005", rated:"PG", runtime:77, director:"Tim Burton & Mike Johnson", vibe:"family", scare:1,
+     blurb:"A nervous groom practices his wedding vows in the woods and accidentally marries a dead bride. A gorgeous stop-motion trip to a livelier-than-expected Land of the Dead."},
+    {id:"sleepy-hollow", title:"Sleepy Hollow", year:"1999", rated:"R", runtime:105, director:"Tim Burton", vibe:"horror", scare:3,
+     blurb:"Constable Ichabod Crane is sent to a foggy upstate village to investigate a string of beheadings blamed on a Headless Horseman. Gothic, moody and a bit gory."},
+    {id:"practical-magic", title:"Practical Magic", year:"1998", rated:"PG-13", runtime:104, director:"Griffin Dunne", vibe:"fun", scare:2,
+     blurb:"Two witch sisters raised by their eccentric aunts try to break a family curse on the men they love. Cozy autumn vibes, midnight margaritas and one very bad ex."},
+    {id:"halloween-1978", title:"Halloween (1978)", year:"1978", rated:"R", runtime:91, director:"John Carpenter", vibe:"horror", scare:4,
+     blurb:"Fifteen years after a childhood murder, Michael Myers escapes and returns to Haddonfield on Halloween night, stalking babysitter Laurie Strode. The slasher that started it all."},
+    {id:"ghostbusters", title:"Ghostbusters (1 & 2)", year:"1984 / 1989", rated:"PG / PG", runtime:213, director:"Ivan Reitman", vibe:"family", scare:1, films:2,
+     blurb:"Three out-of-work parapsychologists start a ghost-removal business in New York City just as the city's paranormal activity explodes. Who you gonna call?"},
+    {id:"addams-family-values", title:"Addams Family Values", year:"1993", rated:"PG-13", runtime:94, director:"Barry Sonnenfeld", vibe:"family", scare:1,
+     blurb:"Fester falls for the new nanny (who has some suspicious habits), while Wednesday and Pugsley are shipped off to a relentlessly cheerful summer camp."},
+    {id:"hotel-transylvania", title:"Hotel Transylvania", year:"2012", rated:"PG", runtime:91, director:"Genndy Tartakovsky", vibe:"family", scare:1,
+     blurb:"Dracula runs a monsters-only resort and throws his daughter's 118th birthday party — until a backpacking human stumbles in. Animated and very kid friendly."},
+    {id:"dark-shadows", title:"Dark Shadows", year:"2012", rated:"PG-13", runtime:113, director:"Tim Burton", vibe:"fun", scare:2,
+     blurb:"Vampire Barnabas Collins is freed after two centuries in a coffin and wakes up in 1972, determined to restore his dysfunctional descendants' fortunes."},
+    {id:"scary-stories", title:"Scary Stories to Tell in the Dark", year:"2019", rated:"PG-13", runtime:108, director:"André Øvredal", vibe:"horror", scare:3,
+     blurb:"In 1968, a group of teens find a book of stories in a haunted house — and the stories start writing themselves, with the teens as the victims. Great “gateway horror.”"},
+    {id:"friday-13th", title:"Friday the 13th", year:"1980", rated:"R", runtime:95, director:"Sean S. Cunningham", vibe:"horror", scare:4,
+     blurb:"Counselors reopening the long-closed Camp Crystal Lake are picked off one by one. A classic summer-camp slasher with a famous final twist."},
+    {id:"the-conjuring", title:"The Conjuring", year:"2013", rated:"R", runtime:112, director:"James Wan", vibe:"horror", scare:5,
+     blurb:"Paranormal investigators Ed and Lorraine Warren help a family terrorized by a dark presence in their Rhode Island farmhouse. Clapping games will never feel the same."},
+    {id:"hubie-halloween", title:"Hubie Halloween", year:"2020", rated:"PG-13", runtime:102, director:"Steven Brill", vibe:"fun", scare:1,
+     blurb:"Adam Sandler plays Hubie, Salem's most-mocked Halloween volunteer, who has to prove himself when people really do start disappearing on Halloween night."},
+    {id:"drop", title:"Drop", year:"2025", rated:"PG-13", runtime:95, director:"Christopher Landon", vibe:"horror", scare:3,
+     blurb:"A widowed mom on her first date in years starts receiving anonymous phone “drops” ordering her to do terrible things — or her family pays the price. A tense one-location thriller."},
+    {id:"fear-street", title:"Fear Street (1 & 2)", year:"2021", rated:"R", runtime:217, director:"Leigh Janiak", vibe:"horror", scare:4, films:2,
+     blurb:"Part One: 1994 follows teens in cursed Shadyside facing a centuries-old evil; Part Two: 1978 flashes back to a bloody summer at Camp Nightwing. Retro slasher fun with real stakes."},
+    {id:"the-exorcist", title:"The Exorcist", year:"1973", rated:"R", runtime:122, director:"William Friedkin", vibe:"horror", scare:5,
+     blurb:"When 12-year-old Regan begins behaving in terrifying ways, her desperate mother turns to two priests. Still considered one of the scariest movies ever made."},
+    {id:"scream", title:"Scream", year:"1996", rated:"R", runtime:111, director:"Wes Craven", vibe:"horror", scare:4,
+     blurb:"A masked killer who knows all the horror-movie rules targets Sidney Prescott and her friends in the town of Woodsboro. Smart, funny and genuinely scary."},
+    {id:"great-pumpkin", title:"It's the Great Pumpkin, Charlie Brown", year:"1966", rated:"TV-G", runtime:25, director:"Bill Melendez", vibe:"family", scare:1,
+     blurb:"Linus waits all night in the pumpkin patch for the Great Pumpkin while Charlie Brown gets rocks in his trick-or-treat bag. A short, sweet palate cleanser."},
+    {id:"nightmare-elm-street", title:"A Nightmare on Elm Street", year:"1984", rated:"R", runtime:91, director:"Wes Craven", vibe:"horror", scare:4,
+     blurb:"Teens on Elm Street share the same nightmare about a burned man with a bladed glove — and what happens in the dream happens for real. Whatever you do, don't fall asleep."},
+    {id:"evil-dead", title:"The Evil Dead (1981)", year:"1981", rated:"Unrated", runtime:85, director:"Sam Raimi", vibe:"horror", scare:5,
+     blurb:"Five friends at a remote cabin play a tape recording that awakens demons in the woods. Low-budget, wildly inventive and extremely gory."}
   ];
 
-  const key = "halloween-movie-thon-2026-v2";
-  let watched = new Set();
+  const VIBES = {family:"Family friendly", fun:"Spooky fun", horror:"Real scares"};
+  const SCARE_WORDS = ["", "Cozy", "A little eerie", "Jumpy", "Scary", "Lights-on scary"];
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || "[]");
-    if (Array.isArray(saved)) saved.forEach(function(i){
-      if (Number.isInteger(i) && i >= 0 && i < movies.length) watched.add(i);
+  const KEY = "halloween-movie-thon-2026-v3";
+  const OLD_KEY = "halloween-movie-thon-2026-v2";
+
+  /* ---------- State ---------- */
+  // state.marks[id] = {w:bool, d:"YYYY-MM-DD", r:0-5, n:"notes"}
+  let state = {marks:{}, custom:[]};
+
+  function load(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) { state = sanitize(JSON.parse(raw)); return; }
+      // Migrate the older version, which saved a list of checked positions.
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) || "[]");
+      if (Array.isArray(old)) old.forEach(function(i){
+        if (Number.isInteger(i) && BUILT_IN[i]) state.marks[BUILT_IN[i].id] = {w:true};
+      });
+    } catch(e) {}
+  }
+  function sanitize(s){
+    const out = {marks:{}, custom:[]};
+    if (!s || typeof s !== "object") return out;
+    if (Array.isArray(s.custom)) s.custom.forEach(function(c){
+      if (!c || typeof c.title !== "string" || !c.title.trim()) return;
+      out.custom.push({
+        id: typeof c.id === "string" ? c.id : "custom-" + Math.random().toString(36).slice(2),
+        title: c.title.slice(0,80),
+        year: c.year ? String(c.year).slice(0,9) : "",
+        runtime: Number(c.runtime) > 0 ? Math.min(600, Math.round(Number(c.runtime))) : 0,
+        vibe: VIBES[c.vibe] ? c.vibe : "fun",
+        scare: c.vibe === "horror" ? 4 : c.vibe === "family" ? 1 : 2,
+        blurb: typeof c.blurb === "string" ? c.blurb.slice(0,200) : "",
+        custom: true
+      });
     });
-  } catch(e) {}
-
-  const grid = document.getElementById("movies");
-  const count = document.getElementById("count");
-  const bar = document.getElementById("bar");
-
+    if (s.marks && typeof s.marks === "object") Object.keys(s.marks).forEach(function(id){
+      const m = s.marks[id] || {};
+      out.marks[id] = {
+        w: !!m.w,
+        d: typeof m.d === "string" ? m.d.slice(0,10) : "",
+        r: Number.isInteger(m.r) && m.r >= 0 && m.r <= 5 ? m.r : 0,
+        n: typeof m.n === "string" ? m.n.slice(0,2000) : ""
+      };
+    });
+    return out;
+  }
   function save(){
-    try { localStorage.setItem(key, JSON.stringify(Array.from(watched))); } catch(e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+  }
+  function mark(id){ return state.marks[id] || (state.marks[id] = {w:false, d:"", r:0, n:""}); }
+  function isWatched(id){ return !!(state.marks[id] && state.marks[id].w); }
+  function allMovies(){ return BUILT_IN.concat(state.custom); }
+
+  /* ---------- Helpers ---------- */
+  const $ = function(id){ return document.getElementById(id); };
+  function el(tag, cls, text){
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function fmtTime(min){
+    if (!min) return "0m";
+    const h = Math.floor(min / 60), m = min % 60;
+    return h ? h + "h" + (m ? " " + m + "m" : "") : m + "m";
+  }
+  function today(){
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function prettyDate(s){
+    if (!s) return "";
+    const p = s.split("-");
+    const d = new Date(+p[0], +p[1]-1, +p[2]);
+    return isNaN(d) ? s : d.toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
+  }
+  let toastTimer;
+  function toast(msg){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2800);
   }
 
-  function updateProgress(){
-    const n = watched.size;
-    count.textContent = n + " / " + movies.length + " watched";
-    bar.style.width = ((n / movies.length) * 100) + "%";
+  /* ---------- View state ---------- */
+  const view = {show:"all", vibe:"all", sort:"list", q:"", open:new Set()};
+
+  function visibleMovies(){
+    const q = view.q.trim().toLowerCase();
+    let list = allMovies().map(function(m, i){ return Object.assign({order:i}, m); }).filter(function(m){
+      if (view.show === "todo" && isWatched(m.id)) return false;
+      if (view.show === "done" && !isWatched(m.id)) return false;
+      if (view.vibe !== "all" && m.vibe !== view.vibe) return false;
+      if (q) {
+        const hay = [m.title, m.director, m.blurb, m.year, state.marks[m.id] && state.marks[m.id].n].join(" ").toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    const yr = function(m){ return parseInt(m.year, 10) || 9999; };
+    const cmp = {
+      list: function(a,b){ return a.order - b.order; },
+      title: function(a,b){ return a.title.replace(/^(the|a|it's) /i,"").localeCompare(b.title.replace(/^(the|a|it's) /i,"")); },
+      yearAsc: function(a,b){ return yr(a) - yr(b); },
+      yearDesc: function(a,b){ return yr(b) - yr(a); },
+      runtime: function(a,b){ return (a.runtime || 9999) - (b.runtime || 9999); },
+      scareAsc: function(a,b){ return a.scare - b.scare; },
+      scareDesc: function(a,b){ return b.scare - a.scare; },
+      myRating: function(a,b){ return ((state.marks[b.id]||{}).r||0) - ((state.marks[a.id]||{}).r||0); }
+    }[view.sort];
+    return list.sort(function(a,b){ return cmp(a,b) || a.order - b.order; });
+  }
+
+  /* ---------- Rendering ---------- */
+  const grid = $("movies");
+
+  function scareMeter(n){
+    const s = el("span", "scare");
+    s.setAttribute("aria-label", "Scare level " + n + " of 5: " + SCARE_WORDS[n]);
+    s.title = "Scare level: " + SCARE_WORDS[n];
+    for (let i = 1; i <= 5; i++) {
+      const p = el("span", i <= n ? "" : "off", "👻");
+      p.setAttribute("aria-hidden", "true");
+      s.appendChild(p);
+    }
+    return s;
+  }
+
+  function card(m){
+    const watched = isWatched(m.id);
+    const mk = state.marks[m.id] || {};
+    const art = el("article", "movie" + (watched ? " watched" : "") + (view.open.has(m.id) ? " open" : ""));
+    art.dataset.id = m.id;
+
+    const head = el("div", "movie-head");
+    const check = el("button", "check", watched ? "✓" : "");
+    check.type = "button";
+    check.setAttribute("aria-pressed", watched ? "true" : "false");
+    check.setAttribute("aria-label", (watched ? "Unmark " : "Mark ") + m.title + " as watched");
+    check.addEventListener("click", function(){ toggleWatched(m.id); });
+
+    const main = el("button", "movie-main");
+    main.type = "button";
+    main.setAttribute("aria-expanded", view.open.has(m.id) ? "true" : "false");
+    main.setAttribute("aria-controls", "d-" + m.id);
+    main.appendChild(el("span", "title", m.title));
+    const metaBits = [];
+    if (m.year) metaBits.push(m.year);
+    if (m.rated) metaBits.push(m.rated);
+    if (m.runtime) metaBits.push((m.films ? m.films + " films · " : "") + fmtTime(m.runtime));
+    if (mk.r) metaBits.push("★".repeat(mk.r));
+    const meta = el("span", "meta", metaBits.join(" · ") + (metaBits.length ? "  " : ""));
+    meta.appendChild(scareMeter(m.scare));
+    main.appendChild(meta);
+    main.addEventListener("click", function(){
+      if (view.open.has(m.id)) view.open.delete(m.id); else view.open.add(m.id);
+      art.classList.toggle("open");
+      main.setAttribute("aria-expanded", art.classList.contains("open") ? "true" : "false");
+    });
+
+    const chev = el("span", "chev", "▾");
+    chev.setAttribute("aria-hidden", "true");
+    head.append(check, main, chev);
+    art.appendChild(head);
+
+    // Details panel
+    const det = el("div", "details");
+    det.id = "d-" + m.id;
+    const tags = el("div");
+    tags.style.marginTop = "12px";
+    tags.appendChild(el("span", "tag", VIBES[m.vibe]));
+    tags.appendChild(el("span", "tag", SCARE_WORDS[m.scare]));
+    if (m.custom) tags.appendChild(el("span", "tag custom", "Added by you"));
+    det.appendChild(tags);
+    if (m.blurb) det.appendChild(el("p", "blurb", m.blurb));
+
+    const facts = el("dl", "facts");
+    function fact(k, v){ if (v) { facts.appendChild(el("dt", "", k)); facts.appendChild(el("dd", "", v)); } }
+    fact("Released", m.year);
+    fact("Rated", m.rated);
+    fact("Runtime", m.runtime ? fmtTime(m.runtime) + (m.films ? " total for " + m.films + " films" : "") : "");
+    fact("Directed by", m.director);
+    fact("Scare level", m.scare + " / 5 — " + SCARE_WORDS[m.scare]);
+    det.appendChild(facts);
+
+    const stars = el("div", "stars");
+    stars.appendChild(el("span", "lbl", "Your rating"));
+    for (let i = 1; i <= 5; i++) {
+      const b = el("button", "star" + (i <= (mk.r || 0) ? " on" : ""), "★");
+      b.type = "button";
+      b.setAttribute("aria-label", "Rate " + m.title + " " + i + " star" + (i > 1 ? "s" : ""));
+      b.setAttribute("aria-pressed", i === mk.r ? "true" : "false");
+      b.addEventListener("click", function(){ rate(m.id, i); });
+      stars.appendChild(b);
+    }
+    det.appendChild(stars);
+
+    const nl = el("label", "notes-label", "Your notes");
+    const ta = el("textarea");
+    ta.placeholder = "Favorite scene, who you watched with, snacks, scream count…";
+    ta.value = mk.n || "";
+    ta.addEventListener("input", function(){ mark(m.id).n = ta.value.slice(0,2000); save(); });
+    nl.appendChild(ta);
+    det.appendChild(nl);
+
+    const foot = el("div", "card-foot");
+    foot.appendChild(el("span", "", watched ? ("✓ Watched" + (mk.d ? " on " + prettyDate(mk.d) : "")) : "Not watched yet"));
+    if (m.custom) {
+      const rm = el("button", "link-btn", "Remove from list");
+      rm.type = "button";
+      rm.addEventListener("click", function(){ removeCustom(m.id, m.title); });
+      foot.appendChild(rm);
+    }
+    det.appendChild(foot);
+    art.appendChild(det);
+    return art;
   }
 
   function render(){
+    const list = visibleMovies();
     grid.innerHTML = "";
-    movies.forEach(function(movie, index){
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "movie" + (watched.has(index) ? " watched" : "");
-      button.setAttribute("aria-pressed", watched.has(index) ? "true" : "false");
-      button.setAttribute("aria-label", (watched.has(index) ? "Unmark " : "Mark ") + movie + " as watched");
-
-      const check = document.createElement("span");
-      check.className = "check";
-      check.setAttribute("aria-hidden", "true");
-      check.textContent = watched.has(index) ? "✓" : "";
-
-      const title = document.createElement("span");
-      title.className = "title";
-      title.textContent = movie;
-
-      button.appendChild(check);
-      button.appendChild(title);
-
-      button.addEventListener("click", function(){
-        if (watched.has(index)) watched.delete(index);
-        else watched.add(index);
-        save();
-        render();
-        updateProgress();
-      });
-
-      grid.appendChild(button);
-    });
+    list.forEach(function(m){ grid.appendChild(card(m)); });
+    $("empty").style.display = list.length ? "none" : "block";
+    $("expandAll").textContent = list.length && list.every(function(m){ return view.open.has(m.id); }) ? "Close all details" : "Open all details";
+    updateStats();
   }
 
-  document.getElementById("reset").addEventListener("click", function(){
-    watched.clear();
+  function updateStats(){
+    const all = allMovies();
+    const done = all.filter(function(m){ return isWatched(m.id); });
+    const n = done.length, total = all.length;
+    const pct = total ? Math.round((n / total) * 100) : 0;
+    $("count").textContent = n + " / " + total + " watched (" + pct + "%)";
+    $("bar").style.width = pct + "%";
+    $("track").setAttribute("aria-valuenow", String(pct));
+
+    const left = total - n;
+    let msg;
+    if (n === 0) msg = "Nothing checked off yet — grab some candy and press play. 🍬";
+    else if (left === 0) msg = "All done! You survived the whole Movie-Thon. 🏆";
+    else if (pct >= 75) msg = "Final stretch: only " + left + " to go! 🕯️";
+    else if (pct >= 50) msg = "Over halfway there — " + left + " movies left. 🦇";
+    else if (pct >= 25) msg = "A quarter of the way through. " + left + " movies left. 🎃";
+    else msg = "Off to a spooky start! " + left + " movies left. 👻";
+    $("milestone").textContent = msg;
+
+    const sum = function(arr){ return arr.reduce(function(t, m){ return t + (m.runtime || 0); }, 0); };
+    $("statTime").textContent = fmtTime(sum(done));
+    $("statLeft").textContent = fmtTime(sum(all.filter(function(m){ return !isWatched(m.id); })));
+    const rated = all.filter(function(m){ return (state.marks[m.id] || {}).r; });
+    $("statAvg").textContent = rated.length
+      ? (rated.reduce(function(t, m){ return t + state.marks[m.id].r; }, 0) / rated.length).toFixed(1) + " ★"
+      : "—";
+    let fav = null;
+    rated.forEach(function(m){ if (!fav || state.marks[m.id].r > state.marks[fav.id].r) fav = m; });
+    $("statFav").textContent = fav ? fav.title : "—";
+    $("statFav").title = fav ? fav.title : "Rate a movie to see your top pick";
+
+    const complete = total > 0 && left === 0;
+    $("celebrate").classList.toggle("show", complete);
+  }
+
+  /* ---------- Actions ---------- */
+  function toggleWatched(id){
+    const m = mark(id);
+    const movie = allMovies().find(function(x){ return x.id === id; });
+    m.w = !m.w;
+    m.d = m.w ? today() : "";
     save();
     render();
-    updateProgress();
+    const left = allMovies().filter(function(x){ return !isWatched(x.id); }).length;
+    if (m.w) {
+      toast("✓ " + movie.title + " watched! " + (left ? left + " to go." : "That's the whole list!"));
+      if (!left) celebrate();
+    } else {
+      toast("Unchecked " + movie.title + ".");
+    }
+  }
+
+  function rate(id, r){
+    const m = mark(id);
+    m.r = m.r === r ? 0 : r;   // tap the same star again to clear
+    save();
+    render();
+  }
+
+  function removeCustom(id, title){
+    state.custom = state.custom.filter(function(c){ return c.id !== id; });
+    delete state.marks[id];
+    view.open.delete(id);
+    save();
+    render();
+    toast("Removed " + title + " from the list.");
+  }
+
+  function celebrate(){
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rain = el("div", "rain");
+    const icons = ["🎃","👻","🦇","🍬","🕷️","🍭"];
+    for (let i = 0; i < 40; i++) {
+      const s = el("span", "", icons[i % icons.length]);
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.animationDuration = (2.5 + Math.random() * 2.5) + "s";
+      s.style.animationDelay = Math.random() * 1.2 + "s";
+      rain.appendChild(s);
+    }
+    document.body.appendChild(rain);
+    setTimeout(function(){ rain.remove(); }, 6500);
+  }
+
+  /* ---------- Controls ---------- */
+  $("search").addEventListener("input", function(e){ view.q = e.target.value; render(); });
+  $("vibe").addEventListener("change", function(e){ view.vibe = e.target.value; render(); });
+  $("sort").addEventListener("change", function(e){ view.sort = e.target.value; render(); });
+  document.querySelectorAll("[data-show]").forEach(function(b){
+    b.addEventListener("click", function(){
+      view.show = b.dataset.show;
+      document.querySelectorAll("[data-show]").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      render();
+    });
+  });
+  $("expandAll").addEventListener("click", function(){
+    const list = visibleMovies();
+    const allOpen = list.every(function(m){ return view.open.has(m.id); });
+    list.forEach(function(m){ if (allOpen) view.open.delete(m.id); else view.open.add(m.id); });
+    render();
   });
 
+  // Random picker
+  $("pickBtn").addEventListener("click", function(){
+    const mood = $("pickMood").value;
+    const pool = allMovies().filter(function(m){
+      if (isWatched(m.id)) return false;
+      if (mood === "short") return m.runtime && m.runtime < 100;
+      return mood === "any" || m.vibe === mood;
+    });
+    const out = $("pickResult");
+    out.innerHTML = "";
+    if (!pool.length) {
+      out.textContent = "Nothing unwatched matches that mood — try a different one! 🕸️";
+      return;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    out.appendChild(document.createTextNode("Tonight's pick: 🍿 " + pick.title +
+      (pick.year ? " (" + pick.year + ")" : "") + (pick.runtime ? " — " + fmtTime(pick.runtime) : "") + ". "));
+    const go = el("button", "pill", "Show me");
+    go.type = "button";
+    go.addEventListener("click", function(){ revealMovie(pick.id); });
+    out.appendChild(go);
+  });
+
+  function revealMovie(id){
+    // Make sure the card is visible under the current filters.
+    view.q = ""; $("search").value = "";
+    view.vibe = "all"; $("vibe").value = "all";
+    view.show = "all";
+    document.querySelectorAll("[data-show]").forEach(function(x){ x.setAttribute("aria-pressed", x.dataset.show === "all" ? "true" : "false"); });
+    view.open.add(id);
+    render();
+    const c = grid.querySelector('[data-id="' + id + '"]');
+    if (c) {
+      c.scrollIntoView({block:"center"});
+      c.classList.add("flash");
+      setTimeout(function(){ c.classList.remove("flash"); }, 1700);
+      const btn = c.querySelector(".movie-main");
+      if (btn) btn.focus({preventScroll:true});
+    }
+  }
+
+  // Add your own movie
+  $("addForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const title = $("addTitle").value.trim();
+    if (!title) return;
+    const vibe = $("addVibe").value;
+    const c = sanitize({custom:[{
+      id: "custom-" + Date.now().toString(36),
+      title: title,
+      year: $("addYear").value,
+      runtime: $("addRuntime").value,
+      vibe: vibe,
+      blurb: $("addBlurb").value.trim()
+    }]}).custom[0];
+    state.custom.push(c);
+    save();
+    $("addForm").reset();
+    $("addVibe").value = "fun";
+    render();
+    toast("Added " + c.title + " to the Movie-Thon! 🎬");
+  });
+
+  // Copy progress as text
+  $("copyBtn").addEventListener("click", function(){
+    const all = allMovies();
+    const n = all.filter(function(m){ return isWatched(m.id); }).length;
+    const lines = ["🎃 2026 Halloween Movie-Thon — " + n + "/" + all.length + " watched", ""];
+    all.forEach(function(m){
+      const mk = state.marks[m.id] || {};
+      lines.push((mk.w ? "✅ " : "⬜ ") + m.title + (mk.r ? "  " + "★".repeat(mk.r) : ""));
+    });
+    const text = lines.join("\n");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast("Progress copied — paste it anywhere!"); },
+        function(){ toast("Couldn't copy automatically in this browser."); });
+    } else {
+      toast("Copying isn't supported in this browser.");
+    }
+  });
+
+  // Backup / restore
+  $("exportBtn").addEventListener("click", function(){
+    const blob = new Blob([JSON.stringify({app:"halloween-movie-thon", version:3, saved:new Date().toISOString(), data:state}, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "movie-thon-backup-" + today() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast("Backup downloaded. 💾");
+  });
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(e){
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = function(){
+      try {
+        const parsed = JSON.parse(reader.result);
+        const data = parsed && parsed.data ? parsed.data : parsed;
+        if (!data || typeof data !== "object" || (!data.marks && !data.custom)) throw new Error("bad");
+        state = sanitize(data);
+        save();
+        render();
+        toast("Backup restored! 📂");
+      } catch(err) {
+        toast("That file doesn't look like a Movie-Thon backup.");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(f);
+  });
+
+  // Reset (tap twice to confirm, so nothing is lost by accident)
+  let resetTimer;
+  $("reset").addEventListener("click", function(){
+    const b = $("reset");
+    if (!b.classList.contains("armed")) {
+      b.classList.add("armed");
+      b.textContent = "Tap again to clear all checkmarks";
+      resetTimer = setTimeout(function(){ b.classList.remove("armed"); b.textContent = "Reset watched movies"; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    b.classList.remove("armed");
+    b.textContent = "Reset watched movies";
+    Object.keys(state.marks).forEach(function(id){ state.marks[id].w = false; state.marks[id].d = ""; });
+    save();
+    render();
+    toast("All checkmarks cleared. Your ratings and notes were kept.");
+  });
+
+  load();
+  save();
   render();
-  updateProgress();
 })();
 </script>
 </body>
