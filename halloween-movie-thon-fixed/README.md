@@ -1,30 +1,19 @@
-# 2026 Halloween Movie-Thon
+# Our Movie Tracker
 
-A single-file GitHub Pages website inspired by the handwritten Halloween movie list in the reference image.
+A single-page website for keeping track of the movies we watch, with our own star ratings and notes. It runs on GitHub Pages and needs no external libraries.
 
 ## Features
-- **22-movie checklist**: tap the box to mark a movie watched. The date you watched it is recorded.
-- **Movie details**: tap a title for the year, rating, runtime, director, a spoiler-free summary and a 1–5 👻 scare meter.
-- **Your ratings and notes**: give each movie 1–5 stars and write notes. Stats show your average rating and top pick.
-- **Progress stats**: percent complete, screen time watched, time left to watch, and milestone messages.
-- **Search, filter and sort**: search titles, directors and summaries. Filter by vibe (Family friendly / Spooky fun / Real scares) or watched status. Sort by year, runtime, scare level, title or your rating.
-- **🎲 Random picker**: picks an unwatched movie for tonight's mood, including a "short on time" option.
-- **Add your own movies** to the list, and remove them again.
-- **Copy progress** as a text checklist to share, and **download/restore a backup** to move your progress to another device.
-- **Safe reset**: tap twice to clear checkmarks. Ratings and notes are kept.
-- A celebration when the whole list is done 🎉
+- **Add movies**: title, year, runtime and occasion. Tick "Already watched it" if you've seen it.
+- **Watched or want to watch**: tap the box to mark a movie watched, and the date is filled in automatically.
+- **Ratings and notes**: tap a movie's title to give it 1–5 stars, write notes, or edit any detail.
+- **Themes**: choose Movie Night, Halloween, Thanksgiving, Christmas, New Year's, Valentine's Day, St. Patrick's Day, Easter, 4th of July or Summer. New movies are tagged with the current theme's occasion.
+- **Search, filter and sort**: by occasion, watched status, rating, title, year, runtime, or when it was added or watched.
+- **Stats**: movies on the list, number watched, total screen time, average rating and top rated.
+- **🎲 Random pick** from the want-to-watch list.
+- **Rename the list**: click the big title.
+- **Copy list** to paste as text, plus **Download backup** and **Restore backup** to keep a copy or move to another device.
 
-Checkmarks saved by the earlier version of the site are carried over automatically.
-
-## Important
-This version has **no external CSS, JavaScript libraries, or Google Fonts**, so it should load correctly on GitHub Pages even if external resources are blocked.
+Everything is saved in the browser's local storage. Use the backup button to keep it safe.
 
 ## GitHub Pages
-1. Create a new GitHub repository.
-2. Upload `index.html` to the repository root.
-3. Go to **Settings → Pages**.
-4. Choose **Deploy from a branch**.
-5. Select `main` and `/(root)`.
-6. Save and open the Pages URL GitHub provides.
-
-Everything is stored in the browser's local storage.
+Settings → Pages → Deploy from a branch → `main` / `(root)`.
